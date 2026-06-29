@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>TOCFL A2 字卡 · Flashcards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: #f7f5f0;
+    color: #2a2a2a;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.5;
+  }
+  .container { max-width: 560px; width: 100%; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; color: #2a2a2a; }
+  .subtitle { font-size: 13px; color: #888; }
+  .controls {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  select {
+    padding: 10px 14px; border-radius: 8px; border: 1px solid #ddd;
+    background: white; font-size: 14px; cursor: pointer;
+    color: #2a2a2a; flex: 1; min-width: 200px;
+  }
+  .stats {
+    display: flex; justify-content: center; gap: 20px;
+    margin-bottom: 20px; font-size: 13px; color: #666;
+    flex-wrap: wrap;
+  }
+  .stats strong { color: #2a2a2a; font-weight: 600; }
+  .card {
+    background: white; border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    padding: 36px 24px 28px;
+    text-align: center;
+  }
+  .lesson-tag {
+    display: inline-block; padding: 3px 10px;
+    background: #eef2f7; color: #5a6b80;
+    border-radius: 12px; font-size: 11px;
+    margin-bottom: 16px; letter-spacing: 0.5px;
+  }
+  .chinese {
+    font-size: 64px; font-weight: 500; color: #2c3e50;
+    margin-bottom: 12px; line-height: 1.2;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", serif;
+    word-break: keep-all;
+  }
+  .pinyin {
+    font-size: 16px; color: #999; margin-bottom: 28px;
+    min-height: 22px; font-style: italic;
+  }
+  .pinyin.revealed { color: #5a6b80; }
+  .options { display: grid; gap: 10px; margin-bottom: 8px; }
+  .option {
+    padding: 14px 16px; border: 2px solid #e8e6e1;
+    background: white; border-radius: 10px;
+    font-size: 14px; cursor: pointer; text-align: left;
+    transition: all 0.15s; color: #333;
+    font-family: inherit;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #b8d4e3; background: #f0f7fb;
+  }
+  .option.correct { border-color: #4caf50; background: #e8f5e9; color: #2e7d32; font-weight: 500; }
+  .option.wrong { border-color: #e57373; background: #fdecea; color: #c62828; }
+  .option:disabled { cursor: default; }
+  .hint-btn {
+    background: none; border: 1px dashed #c5c2bb; color: #999;
+    padding: 6px 14px; border-radius: 16px; font-size: 12px;
+    cursor: pointer; margin-top: 8px; font-family: inherit;
+  }
+  .hint-btn:hover { color: #555; border-color: #999; }
+  .hint-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .feedback {
+    margin-top: 18px; padding: 14px 16px;
+    border-radius: 10px; font-size: 14px;
+    display: none; text-align: left;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: #e8f5e9; color: #2e7d32; }
+  .feedback.wrong-fb { background: #fdecea; color: #c62828; }
+  .feedback .ans-pinyin { font-style: italic; color: #666; margin-top: 4px; font-size: 13px; }
+  .next-btn {
+    margin-top: 16px; padding: 12px 28px;
+    background: #2c3e50; color: white;
+    border: none; border-radius: 8px;
+    font-size: 15px; cursor: pointer;
+    display: none; font-family: inherit;
+    width: 100%;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #34495e; }
+  .footer {
+    margin-top: 20px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 12px; color: #999;
+  }
+  .reset-btn {
+    background: none; border: none; color: #aaa;
+    font-size: 12px; cursor: pointer; text-decoration: underline;
+    font-family: inherit;
+  }
+  .reset-btn:hover { color: #c62828; }
+  .keyboard-hint {
+    font-size: 11px; color: #bbb; margin-top: 12px;
+  }
+  @media (max-width: 480px) {
+    .chinese { font-size: 56px; }
+    .card { padding: 28px 18px 22px; }
+    .stats { gap: 14px; font-size: 12px; }
+    .keyboard-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TOCFL A2 字卡</h1>
+    <div class="subtitle">Lessons 1–10 · 漢字 → English</div>
+  </header>
+
+  <div class="controls">
+    <select id="lessonFilter">
+      <option value="all">All Lessons (398)</option>
+      <option value="1-7">Lessons 1–7 (297)</option>
+      <option value="8">Lesson 8 · 學功夫 (37)</option>
+      <option value="9">Lesson 9 · 那個城市好漂亮 (21)</option>
+      <option value="10">Lesson 10 · 包餃子 (43)</option>
+      <option value="weak">★ Review Weak Words Only</option>
+    </select>
+  </div>
+
+  <div class="stats">
+    <span>Session: <strong id="sessionStat">0 / 0</strong></span>
+    <span>Accuracy: <strong id="accuracy">—</strong></span>
+    <span>Mastered: <strong id="mastered">0</strong></span>
+  </div>
+
+  <div class="card">
+    <div class="lesson-tag" id="lessonTag">—</div>
+    <div class="chinese" id="chineseChar">—</div>
+    <div class="pinyin" id="pinyinHint"></div>
+    <div class="options" id="options"></div>
+    <button class="hint-btn" id="hintBtn">Show pinyin hint</button>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Next →</button>
+  </div>
+
+  <div class="footer">
+    <span class="keyboard-hint">Tip: press 1–4 to pick · Space for next</span>
+    <button class="reset-btn" id="resetBtn">Reset all progress</button>
+  </div>
+</div>
+
+<script>
+const VOCAB = [{"l":"1-7","c":"走","p":"zǒu","e":"to get to"},{"l":"1-7","c":"路人","p":"lùrén","e":"someone; lit. a person on the street"},{"l":"1-7","c":"幫忙","p":"bāngmáng","e":"to help"},{"l":"1-7","c":"迷路","p":"mílù","e":"to be lost, to have lost directions"},{"l":"1-7","c":"下","p":"xià","e":"next"},{"l":"1-7","c":"路口","p":"lùkǒu","e":"intersection"},{"l":"1-7","c":"下載","p":"xiàzài","e":"to download"},{"l":"1-7","c":"地圖","p":"dìtú","e":"map"},{"l":"1-7","c":"好用","p":"hǎoyòng","e":"easy to use, handy"},{"l":"1-7","c":"著","p":"zhe","e":"a particle indicating progression or continuation of action"},{"l":"1-7","c":"日用品","p":"rìyòngpǐn","e":"articles of daily use"},{"l":"1-7","c":"經過","p":"jīngguò","e":"to go past"},{"l":"1-7","c":"巷子","p":"xiàngzi","e":"alley"},{"l":"1-7","c":"餓","p":"è","e":"hungry"},{"l":"1-7","c":"一邊","p":"yìbiān","e":"indicates doing two things simultaneously, as, while"},{"l":"1-7","c":"發現","p":"fāxiàn","e":"to discover"},{"l":"1-7","c":"離","p":"lí","e":"(away) from"},{"l":"1-7","c":"段","p":"duàn","e":"section"},{"l":"1-7","c":"過","p":"guò","e":"to go past, to cross"},{"l":"1-7","c":"第","p":"dì","e":"used to indicate ordinal numbers"},{"l":"1-7","c":"紅綠燈","p":"hónglùdēng","e":"traffic light"},{"l":"1-7","c":"告訴","p":"gàosù","e":"to tell"},{"l":"1-7","c":"提款機","p":"tíkuǎnjī","e":"ATM machine"},{"l":"1-7","c":"超商","p":"chāoshāng","e":"convenience store"},{"l":"1-7","c":"應該","p":"yīnggāi","e":"should; ought to"},{"l":"1-7","c":"郵局","p":"yóujú","e":"post office"},{"l":"1-7","c":"提","p":"tí","e":"to withdraw (money)"},{"l":"1-7","c":"那邊","p":"nàbiān/nèibiān","e":"over there, yonder"},{"l":"1-7","c":"師大（師範大學）","p":"Shīdà (Shīfàn Dàxué)","e":"NTNU (National Taiwan Normal University)"},{"l":"1-7","c":"和平東路","p":"Hépíng Dōng Lù","e":"Heping East Road"},{"l":"1-7","c":"往前","p":"wǎng qián","e":"forward, ahead"},{"l":"1-7","c":"右轉","p":"yòu zhuǎn","e":"to turn right"},{"l":"1-7","c":"聽起來","p":"tīng qǐlái","e":"to sound, sound like"},{"l":"1-7","c":"看見","p":"kànjiàn","e":"to see, to have seen"},{"l":"1-7","c":"背包","p":"bēibāo","e":"backpack"},{"l":"1-7","c":"正好","p":"zhènghǎo","e":"just, happen to"},{"l":"1-7","c":"最後","p":"zuìhòu","e":"in the end, finally"},{"l":"1-7","c":"枝","p":"zhī","e":"measure word for pens"},{"l":"1-7","c":"筆","p":"bǐ","e":"pen"},{"l":"1-7","c":"本","p":"běn","e":"measure word for books"},{"l":"1-7","c":"本子","p":"běnzi","e":"notebook"},{"l":"1-7","c":"左轉","p":"zuǒ zhuǎn","e":"to turn left"},{"l":"1-7","c":"師大路上","p":"Shīdà Lù shàng","e":"on Shida Road"},{"l":"1-7","c":"麵店","p":"miàn diàn","e":"noodle shop"},{"l":"1-7","c":"還是","p":"háishì","e":"should probably, alternatively, had better"},{"l":"1-7","c":"早","p":"zǎo","e":"Good morning."},{"l":"1-7","c":"約","p":"yuē","e":"to invite someone to do something at a specific time"},{"l":"1-7","c":"對面","p":"duìmiàn","e":"on the other side of (something), opposite"},{"l":"1-7","c":"直接","p":"zhíjiē","e":"directly"},{"l":"1-7","c":"不必","p":"búbì","e":"no need to, not necessary to"},{"l":"1-7","c":"換","p":"huàn","e":"to transfer (transportation)"},{"l":"1-7","c":"車站","p":"chēzhàn","e":"bus station, train station"},{"l":"1-7","c":"麻煩","p":"máfán","e":"troublesome"},{"l":"1-7","c":"趕快","p":"gǎnkuài","e":"right away; quickly (indicating urgency)"},{"l":"1-7","c":"走","p":"zǒu","e":"to leave, to bid farewell"},{"l":"1-7","c":"班次","p":"bāncì","e":"number of scheduled runs (of trains, flights, boats, buses)"},{"l":"1-7","c":"禮拜","p":"lǐbài","e":"week"},{"l":"1-7","c":"見","p":"jiàn","e":"to see"},{"l":"1-7","c":"飛機","p":"fēijī","e":"airplane"},{"l":"1-7","c":"轉機","p":"zhuǎn jī","e":"to transfer (flights)"},{"l":"1-7","c":"機場","p":"jīchǎng","e":"airport"},{"l":"1-7","c":"巴士","p":"bāshì","e":"bus"},{"l":"1-7","c":"市區","p":"shìqū","e":"downtown"},{"l":"1-7","c":"下","p":"xià","e":"to get off, alight, disembark"},{"l":"1-7","c":"交通","p":"jiāotōng","e":"transportation"},{"l":"1-7","c":"便利","p":"biànlì","e":"convenient, handy"},{"l":"1-7","c":"到處","p":"dàochù","e":"everywhere"},{"l":"1-7","c":"路線","p":"lùxiàn","e":"route"},{"l":"1-7","c":"複雜","p":"fùzá","e":"complicated"},{"l":"1-7","c":"輕鬆","p":"qīngsōng","e":"with ease"},{"l":"1-7","c":"東部","p":"dōngbù","e":"eastern part"},{"l":"1-7","c":"海邊","p":"hǎibiān","e":"seaside"},{"l":"1-7","c":"島","p":"dǎo","e":"island"},{"l":"1-7","c":"搭","p":"dā","e":"to take (bus, boat, plane, taxi, etc.)"},{"l":"1-7","c":"船","p":"chuán","e":"boat, ship"},{"l":"1-7","c":"地","p":"de","e":"adverbial particle"},{"l":"1-7","c":"美美","p":"Měiměi","e":"Meimei, name of a girl"},{"l":"1-7","c":"法國","p":"Fǎguó","e":"France"},{"l":"1-7","c":"歐洲","p":"Ōuzhōu","e":"Europe"},{"l":"1-7","c":"悠遊卡","p":"yōuyóukǎ","e":"EasyCard (MRT pass)"},{"l":"1-7","c":"綠島","p":"Lùdǎo","e":"Green Island, to the southeast of the main island"},{"l":"1-7","c":"東南邊","p":"dōngnán biān","e":"the southeast side of"},{"l":"1-7","c":"好好地","p":"hǎohǎo de","e":"to do something properly"},{"l":"1-7","c":"電腦展","p":"diànnǎo zhǎn","e":"computer show"},{"l":"1-7","c":"世貿展覽館","p":"Shìmào Zhǎnlǎn Guǎn","e":"World Trade Center Exhibition Hall"},{"l":"1-7","c":"展覽館","p":"zhǎnlǎn guǎn","e":"exhibition hall"},{"l":"1-7","c":"台北101","p":"Táiběi 101","e":"Taipei 101, the tallest building in Taiwan"},{"l":"1-7","c":"台北","p":"Táiběi","e":"Taipei"},{"l":"1-7","c":"2號線","p":"èr hào xiàn","e":"Line 2 (of the Taipei MRT)"},{"l":"1-7","c":"別急","p":"bié jí","e":"No need to hurry. Take your time."},{"l":"1-7","c":"進步","p":"jìnbù","e":"to make improvement, to progress"},{"l":"1-7","c":"早","p":"zǎo","e":"early"},{"l":"1-7","c":"考試","p":"kǎoshì","e":"a test, examination"},{"l":"1-7","c":"準備","p":"zhǔnbèi","e":"to prepare, to get ready"},{"l":"1-7","c":"考","p":"kǎo","e":"to take a test"},{"l":"1-7","c":"聽寫","p":"tīngxiě","e":"dictation"},{"l":"1-7","c":"容易","p":"róngyì","e":"easy"},{"l":"1-7","c":"小學","p":"xiǎoxué","e":"elementary school"},{"l":"1-7","c":"漢字","p":"hànzì","e":"Chinese characters"},{"l":"1-7","c":"高中","p":"gāozhōng","e":"senior high school"},{"l":"1-7","c":"過","p":"guò","e":"a particle indicating experience"},{"l":"1-7","c":"才","p":"cái","e":"just, only"},{"l":"1-7","c":"說話","p":"shuōhuà","e":"to speak"},{"l":"1-7","c":"不夠","p":"bú gòu","e":"not quite, not...enough"},{"l":"1-7","c":"流利","p":"liúlì","e":"fluent"},{"l":"1-7","c":"雖然","p":"suīrán","e":"although"},{"l":"1-7","c":"環境","p":"huánjìng","e":"environment, surroundings"},{"l":"1-7","c":"同意","p":"tóngyì","e":"to agree with"},{"l":"1-7","c":"報紙","p":"bàozhǐ","e":"newspapers"},{"l":"1-7","c":"麵包","p":"miànbāo","e":"bread"},{"l":"1-7","c":"演講","p":"yǎnjiǎng","e":"a speech, a public lecture"},{"l":"1-7","c":"噢","p":"òu","e":"Oh"},{"l":"1-7","c":"活動中心","p":"huódòng zhōngxīn","e":"activity center"},{"l":"1-7","c":"想起來","p":"xiǎng qǐlái","e":"to have remembered"},{"l":"1-7","c":"選","p":"xuǎn","e":"to select"},{"l":"1-7","c":"作業","p":"zuòyè","e":"homework, assignment"},{"l":"1-7","c":"練習","p":"liànxí","e":"to practice"},{"l":"1-7","c":"半夜","p":"bànyè","e":"middle of the night, late at night"},{"l":"1-7","c":"高興","p":"gāoxìng","e":"glad, pleased"},{"l":"1-7","c":"平常","p":"píngcháng","e":"usually"},{"l":"1-7","c":"爬山","p":"páshān","e":"to go hiking"},{"l":"1-7","c":"認識","p":"rènshì","e":"to get to know someone"},{"l":"1-7","c":"聊天","p":"liáotiān","e":"to have a chat"},{"l":"1-7","c":"文化","p":"wénhuà","e":"culture"},{"l":"1-7","c":"廣告","p":"guǎnggào","e":"advertisement, commercial"},{"l":"1-7","c":"位","p":"wèi","e":"measure word for people (polite form)"},{"l":"1-7","c":"了解","p":"liǎojiě","e":"to understand"},{"l":"1-7","c":"生活","p":"shēnghuó","e":"life"},{"l":"1-7","c":"陽明山","p":"Yángmíng Shān","e":"Yangming Mountain"},{"l":"1-7","c":"外國人","p":"wàiguó rén","e":"foreigner"},{"l":"1-7","c":"一些","p":"yìxiē","e":"a little bit of, some, a fair amount of"},{"l":"1-7","c":"打工","p":"dǎgōng","e":"to work part-time"},{"l":"1-7","c":"主任","p":"zhǔrèn","e":"director"},{"l":"1-7","c":"介紹","p":"jièshào","e":"to introduce"},{"l":"1-7","c":"歲","p":"suì","e":"years of age"},{"l":"1-7","c":"語言學","p":"yǔyánxué","e":"linguistics"},{"l":"1-7","c":"經驗","p":"jīngyàn","e":"experience"},{"l":"1-7","c":"談","p":"tán","e":"to talk over, to talk about, to discuss"},{"l":"1-7","c":"當","p":"dāng","e":"to serve as"},{"l":"1-7","c":"助教","p":"zhùjiào","e":"teaching assistant"},{"l":"1-7","c":"上午","p":"shàngwǔ","e":"morning"},{"l":"1-7","c":"除了","p":"chúle","e":"except for, other than"},{"l":"1-7","c":"年級","p":"niánjí","e":"grade (year in school)"},{"l":"1-7","c":"暑假","p":"shǔjià","e":"summer vacation"},{"l":"1-7","c":"請教","p":"qǐngjiào","e":"to ask, to inquire (polite form)"},{"l":"1-7","c":"貴","p":"guì","e":"your (honorable)"},{"l":"1-7","c":"薪水","p":"xīnshuǐ","e":"pay"},{"l":"1-7","c":"算","p":"suàn","e":"to calculate"},{"l":"1-7","c":"按照","p":"ànzhào","e":"based on, in accordance with"},{"l":"1-7","c":"教授","p":"jiàoshòu","e":"professor"},{"l":"1-7","c":"鐘點費","p":"zhōngdiǎnfèi","e":"hourly pay"},{"l":"1-7","c":"份","p":"fèn","e":"measure word for job"},{"l":"1-7","c":"法律","p":"fǎlù","e":"law"},{"l":"1-7","c":"夠","p":"gòu","e":"enough"},{"l":"1-7","c":"履歷表","p":"lǚlìbiǎo","e":"resume"},{"l":"1-7","c":"面談","p":"miàntán","e":"to have an interview, interview"},{"l":"1-7","c":"華僑","p":"Huáqiáo","e":"overseas Chinese"},{"l":"1-7","c":"辦公室","p":"bàngōngshì","e":"office"},{"l":"1-7","c":"談話","p":"tánhuà","e":"to talk"},{"l":"1-7","c":"情形","p":"qíngxíng","e":"situation"},{"l":"1-7","c":"適合","p":"shìhé","e":"suitable for"},{"l":"1-7","c":"說明","p":"shuōmíng","e":"to explain"},{"l":"1-7","c":"然後","p":"ránhòu","e":"afterwards, and then"},{"l":"1-7","c":"月底","p":"yuèdǐ","e":"the end of a month"},{"l":"1-7","c":"發","p":"fā","e":"to pay (wages)"},{"l":"1-7","c":"馬上","p":"mǎshàng","e":"immediately"},{"l":"1-7","c":"答應","p":"dāyìng","e":"to accept"},{"l":"1-7","c":"順利","p":"shùnlì","e":"to go, to proceed, smoothly"},{"l":"1-7","c":"黃","p":"Huáng","e":"a common Chinese family name, literally \"yellow\""},{"l":"1-7","c":"沒想到","p":"méi xiǎngdào","e":"unexpectedly, didn't expect"},{"l":"1-7","c":"喜酒","p":"xǐjiǔ","e":"wedding banquet, wedding reception"},{"l":"1-7","c":"恭喜","p":"gōngxǐ","e":"to congratulate"},{"l":"1-7","c":"新娘","p":"xīnniáng","e":"bride"},{"l":"1-7","c":"參加","p":"cānjiā","e":"to attend"},{"l":"1-7","c":"婚禮","p":"hūnlǐ","e":"wedding ceremony"},{"l":"1-7","c":"西裝","p":"xīzhuāng","e":"a (western) suit"},{"l":"1-7","c":"正式","p":"zhèngshì","e":"formal"},{"l":"1-7","c":"客人","p":"kèrén","e":"guest"},{"l":"1-7","c":"手","p":"shǒu","e":"hand"},{"l":"1-7","c":"照相機","p":"zhàoxiàngjī","e":"camera"},{"l":"1-7","c":"新郎","p":"xīnláng","e":"bridegroom"},{"l":"1-7","c":"站","p":"zhàn","e":"to stand"},{"l":"1-7","c":"白","p":"bái","e":"white"},{"l":"1-7","c":"帥","p":"shuài","e":"handsome, good looking (of men)"},{"l":"1-7","c":"禮服","p":"lǐfú","e":"formal attire"},{"l":"1-7","c":"座位","p":"zuòwèi","e":"seat"},{"l":"1-7","c":"看起來","p":"kàn qǐlái","e":"to look, it appears to me..."},{"l":"1-7","c":"結婚","p":"jiéhūn","e":"to get married to"},{"l":"1-7","c":"日子","p":"rìzi","e":"day"},{"l":"1-7","c":"親戚","p":"qīnqī","e":"relatives"},{"l":"1-7","c":"熱鬧","p":"rènào","e":"to be boisterous, lively"},{"l":"1-7","c":"慶祝","p":"qìngzhù","e":"to celebrate"},{"l":"1-7","c":"件","p":"jiàn","e":"measure word for clothing"},{"l":"1-7","c":"喜事","p":"xǐshì","e":"an auspicious occasion, such as a wedding"},{"l":"1-7","c":"請客","p":"qǐngkè","e":"to host a banquet, treat somebody to a meal"},{"l":"1-7","c":"紅包","p":"hóngbāo","e":"red envelope with cash gift"},{"l":"1-7","c":"送","p":"sòng","e":"to give a gift, to send off, to see off"},{"l":"1-7","c":"新人","p":"xīnrén","e":"newlyweds (used only at a wedding)"},{"l":"1-7","c":"喜宴","p":"xǐyàn","e":"wedding banquet, wedding reception"},{"l":"1-7","c":"敬酒","p":"jìngjiǔ","e":"to make a toast (alcoholic drinks)"},{"l":"1-7","c":"大人","p":"dàrén","e":"adult"},{"l":"1-7","c":"小孩","p":"xiǎohái","e":"child, children"},{"l":"1-7","c":"不得了","p":"bùdéliǎo","e":"very; extremely; indicates severity"},{"l":"1-7","c":"另外","p":"lìngwài","e":"another"},{"l":"1-7","c":"糖","p":"táng","e":"candies"},{"l":"1-7","c":"離開","p":"líkāi","e":"to depart, to leave"},{"l":"1-7","c":"句","p":"jù","e":"measure word for utterances"},{"l":"1-7","c":"祝福","p":"zhùfú","e":"to give blessings to"},{"l":"1-7","c":"話","p":"huà","e":"utterance, word"},{"l":"1-7","c":"一會兒","p":"yíhuìr","e":"in a moment"},{"l":"1-7","c":"有說有笑","p":"yǒushuō yǒuxiào","e":"laughing and joking"},{"l":"1-7","c":"有吃有喝","p":"yǒuchī yǒuhē","e":"an availability of food and drink"},{"l":"1-7","c":"百年好合","p":"bǎinián hǎohé","e":"century-long matrimony, i.e., to have a long happy marriage"},{"l":"1-7","c":"早生貴子","p":"zǎoshēng guìzǐ","e":"May you soon bear a child! (a traditional exhortation given to newly-weds)"},{"l":"1-7","c":"搬","p":"bān","e":"to move to"},{"l":"1-7","c":"河邊","p":"hé biān","e":"riverside"},{"l":"1-7","c":"公園","p":"gōngyuán","e":"park"},{"l":"1-7","c":"腳踏車","p":"jiǎotàchē","e":"bicycle"},{"l":"1-7","c":"正在","p":"zhèngzài","e":"right in the middle of, currently engaged in"},{"l":"1-7","c":"網站","p":"wǎngzhàn","e":"website"},{"l":"1-7","c":"資料","p":"zīliào","e":"information"},{"l":"1-7","c":"搬家","p":"bān jiā","e":"to move (home)"},{"l":"1-7","c":"近","p":"jìn","e":"near, close by"},{"l":"1-7","c":"合約","p":"héyuē","e":"contract, agreement"},{"l":"1-7","c":"到期","p":"dàoqí","e":"to expire"},{"l":"1-7","c":"還好","p":"háihǎo","e":"fortunately"},{"l":"1-7","c":"光線","p":"guāngxiàn","e":"natural lighting"},{"l":"1-7","c":"重要","p":"zhòngyào","e":"important"},{"l":"1-7","c":"如果","p":"rúguǒ","e":"if"},{"l":"1-7","c":"別的","p":"biéde","e":"other"},{"l":"1-7","c":"合適","p":"héshì","e":"suitable"},{"l":"1-7","c":"少","p":"shǎo","e":"to lack"},{"l":"1-7","c":"可惜","p":"kěxí","e":"to be a shame, a pity"},{"l":"1-7","c":"放","p":"fàng","e":"to store, to leave at a place"},{"l":"1-7","c":"兩邊","p":"liǎngbiān","e":"both places"},{"l":"1-7","c":"願意","p":"yuànyì","e":"to be willing to"},{"l":"1-7","c":"開","p":"kāi","e":"to drive"},{"l":"1-7","c":"存","p":"cún","e":"to save"},{"l":"1-7","c":"隨身碟","p":"suíshēndié","e":"flash drive"},{"l":"1-7","c":"什麼樣","p":"shénmeyàng","e":"what kind of"},{"l":"1-7","c":"慢慢來","p":"mànmàn lái","e":"take your time"},{"l":"1-7","c":"不急","p":"bùjí","e":"don't rush, no hurry"},{"l":"1-7","c":"相當","p":"xiāngdāng","e":"fairly"},{"l":"1-7","c":"自行車","p":"zìxíngchē","e":"bicycle"},{"l":"1-7","c":"床","p":"chuáng","e":"bed"},{"l":"1-7","c":"桌子","p":"zhuōzi","e":"desk, table"},{"l":"1-7","c":"椅子","p":"yǐzi","e":"chair"},{"l":"1-7","c":"家具","p":"jiājù","e":"furniture"},{"l":"1-7","c":"而且","p":"érqiě","e":"also"},{"l":"1-7","c":"吵","p":"chǎo","e":"noisy"},{"l":"1-7","c":"生活費","p":"shēnghuófèi","e":"living expenses"},{"l":"1-7","c":"低","p":"dī","e":"low"},{"l":"1-7","c":"留","p":"liú","e":"to stay / to leave behind"},{"l":"1-7","c":"長","p":"cháng","e":"long"},{"l":"1-7","c":"討論","p":"tǎolùn","e":"to have a discussion over, to go over with"},{"l":"1-7","c":"社團","p":"shètuán","e":"club, association"},{"l":"1-7","c":"活動","p":"huódòng","e":"activity"},{"l":"1-7","c":"失望","p":"shīwàng","e":"to be disappointed"},{"l":"1-7","c":"放心","p":"fàngxīn","e":"not to worry, to rest assured"},{"l":"1-7","c":"用","p":"yòng","e":"to use"},{"l":"1-7","c":"垃圾","p":"lèsè","e":"garbage"},{"l":"1-7","c":"倒","p":"dào","e":"to throw out (garbage)"},{"l":"1-7","c":"丟","p":"diū","e":"to throw, to throw away (garbage)"},{"l":"1-7","c":"收","p":"shōu","e":"to collect"},{"l":"1-7","c":"以為","p":"yǐwéi","e":"to assume wrongly"},{"l":"1-7","c":"回收","p":"huíshōu","e":"to recycle"},{"l":"1-7","c":"規定","p":"guīdìng","e":"rules, regulation"},{"l":"1-7","c":"要不然","p":"yàobùrán","e":"otherwise"},{"l":"1-7","c":"皮包","p":"píbāo","e":"purse"},{"l":"1-7","c":"跑","p":"pǎo","e":"to run"},{"l":"1-7","c":"追","p":"zhuī","e":"to run after, to chase"},{"l":"1-7","c":"有趣","p":"yǒuqù","e":"interesting"},{"l":"1-7","c":"不壞","p":"bú huài","e":"not too bad"},{"l":"1-7","c":"天天","p":"tiāntiān","e":"every day"},{"l":"1-7","c":"汽水罐","p":"qìshuǐ guàn","e":"soda can"},{"l":"1-7","c":"紙杯","p":"zhǐbēi","e":"paper cup"},{"l":"1-7","c":"放下","p":"fàngxià","e":"put down"},{"l":"1-7","c":"走出來","p":"zǒu chūlái","e":"to walk out of"},{"l":"1-7","c":"怎麼辦","p":"zěnmebàn","e":"What now?"},{"l":"1-7","c":"聊","p":"liáo","e":"to chat (about)"},{"l":"1-7","c":"忽然","p":"hūrán","e":"suddenly"},{"l":"1-7","c":"聲音","p":"shēngyīn","e":"sound"},{"l":"1-7","c":"奇怪","p":"qíguài","e":"strange, odd"},{"l":"1-7","c":"袋子","p":"dàizi","e":"bag"},{"l":"1-7","c":"輛","p":"liàng","e":"measure word for vehicles"},{"l":"1-7","c":"一定","p":"yídìng","e":"fixed, set, at a certain..."},{"l":"1-7","c":"地點","p":"dìdiǎn","e":"location"},{"l":"1-7","c":"為了","p":"wèile","e":"to, for the sake of"},{"l":"1-7","c":"保護","p":"bǎohù","e":"to protect"},{"l":"1-7","c":"分類","p":"fēnlèi","e":"classification"},{"l":"1-7","c":"利用","p":"lìyòng","e":"to make use of"},{"l":"1-7","c":"紙","p":"zhǐ","e":"paper"},{"l":"1-7","c":"瓶子","p":"píngzi","e":"bottle"},{"l":"1-7","c":"塑膠","p":"sùjiāo","e":"plastic"},{"l":"1-7","c":"資源","p":"zīyuán","e":"resource"},{"l":"1-7","c":"回收桶","p":"huíshōutǒng","e":"recycling bin"},{"l":"1-7","c":"城市","p":"chéngshì","e":"city"},{"l":"8","c":"功夫","p":"gōngfū","e":"kungfu, martial arts"},{"l":"8","c":"叫","p":"jiào","e":"to call (for someone's attention)"},{"l":"8","c":"見","p":"jiàn","e":"accomplishment complete (in perception)"},{"l":"8","c":"推","p":"tuī","e":"to push"},{"l":"8","c":"體育館","p":"tǐyùguǎn","e":"gym"},{"l":"8","c":"太極拳","p":"tàijíquán","e":"Tai Chi, shadow boxing"},{"l":"8","c":"師父","p":"shīfù","e":"(kungfu or other skill) master"},{"l":"8","c":"天分","p":"tiānfèn","e":"gift, talent"},{"l":"8","c":"懂","p":"dǒng","e":"to understand, to comprehend"},{"l":"8","c":"起來","p":"qǐlái","e":"to wake up"},{"l":"8","c":"動作","p":"dòngzuò","e":"movement"},{"l":"8","c":"輕","p":"qīng","e":"light, effortless, gentle"},{"l":"8","c":"腿","p":"tuǐ","e":"leg"},{"l":"8","c":"了","p":"liǎo","e":"capability complement"},{"l":"8","c":"下去","p":"xiàqù","e":"a temporal particle meaning to continue with an action"},{"l":"8","c":"興趣","p":"xìngqù","e":"interest"},{"l":"8","c":"借","p":"jiè","e":"to borrow"},{"l":"8","c":"有天分","p":"yǒu tiānfèn","e":"to be gifted, talented"},{"l":"8","c":"學會","p":"xué huì","e":"to learn, to master"},{"l":"8","c":"起不來","p":"qǐ bù lái","e":"can't get up (from bed)"},{"l":"8","c":"走不了路","p":"zǒu bù liǎo lù","e":"can't walk"},{"l":"8","c":"好處","p":"hǎochù","e":"benefit"},{"l":"8","c":"抱怨","p":"bàoyuàn","e":"to complain"},{"l":"8","c":"公尺","p":"gōngchǐ","e":"meter"},{"l":"8","c":"總是","p":"zǒngshì","e":"always, invariably"},{"l":"8","c":"完","p":"wán","e":"phase marker for completion, to finish"},{"l":"8","c":"體力","p":"tǐlì","e":"physical strength"},{"l":"8","c":"整天","p":"zhěngtiān","e":"an entire day"},{"l":"8","c":"精神","p":"jīngshén","e":"spirit, energy"},{"l":"8","c":"本來","p":"běnlái","e":"originally"},{"l":"8","c":"可能","p":"kěnéng","e":"maybe, probably"},{"l":"8","c":"回","p":"huí","e":"to return to"},{"l":"8","c":"影響","p":"yǐngxiǎng","e":"to influence, to interfere with"},{"l":"8","c":"身體","p":"shēntǐ","e":"body"},{"l":"8","c":"練","p":"liàn","e":"to practice, to train, to drill"},{"l":"8","c":"想起","p":"xiǎngqǐ","e":"to recall"},{"l":"8","c":"原來","p":"yuánlái","e":"originally; (suddenly realized)"},{"l":"9","c":"春假","p":"chūnjià","e":"spring break"},{"l":"9","c":"好","p":"hǎo","e":"resultative particle indicating proper completion of an action"},{"l":"9","c":"到","p":"dào","e":"resultative particle indicating successful completion of an action"},{"l":"9","c":"特色","p":"tèsè","e":"unique features, distinctive traits"},{"l":"9","c":"夠","p":"gòu","e":"enough"},{"l":"9","c":"顏色","p":"yánsè","e":"color"},{"l":"9","c":"廟","p":"miào","e":"temple"},{"l":"9","c":"像","p":"xiàng","e":"similar to"},{"l":"9","c":"教堂","p":"jiàotáng","e":"church, cathedral"},{"l":"9","c":"南部","p":"nánbù","e":"southern region"},{"l":"9","c":"潛水","p":"qiánshuǐ","e":"to dive (i.e., snorkel or scuba diving)"},{"l":"9","c":"各","p":"gè","e":"various"},{"l":"9","c":"魚","p":"yú","e":"fish"},{"l":"9","c":"酸","p":"suān","e":"sour, tart"},{"l":"9","c":"檸檬","p":"níngméng","e":"lemon, lime"},{"l":"9","c":"味道","p":"wèidào","e":"taste, flavor"},{"l":"9","c":"泰國","p":"Tàiguó","e":"Thailand"},{"l":"9","c":"比起來","p":"bǐ qǐlái","e":"compared to"},{"l":"9","c":"極了","p":"jíle","e":"absolutely, extremely"},{"l":"9","c":"忘不了","p":"wàng bù liǎo","e":"unforgettable"},{"l":"9","c":"城市","p":"chéngshì","e":"city"},{"l":"10","c":"包","p":"bāo","e":"to wrap"},{"l":"10","c":"餃子","p":"jiǎozi","e":"dumplings"},{"l":"10","c":"脫","p":"tuō","e":"to remove, to take off (clothing)"},{"l":"10","c":"鞋","p":"xié","e":"shoes"},{"l":"10","c":"關","p":"guān","e":"to close"},{"l":"10","c":"門","p":"mén","e":"door"},{"l":"10","c":"春捲","p":"chūnjuǎn","e":"spring rolls"},{"l":"10","c":"泡菜","p":"pàocài","e":"kimchi, pickled vegetables"},{"l":"10","c":"飯廳","p":"fàntīng","e":"dining room"},{"l":"10","c":"下","p":"xià","e":"to have enough space to accommodate"},{"l":"10","c":"洗","p":"xǐ","e":"to wash"},{"l":"10","c":"做菜","p":"zuòcài","e":"to cook"},{"l":"10","c":"水餃","p":"shuǐjiǎo","e":"dumplings (when boiled in water)"},{"l":"10","c":"煮","p":"zhǔ","e":"to cook, to boil"},{"l":"10","c":"壞","p":"huài","e":"to go bad"},{"l":"10","c":"破","p":"pò","e":"to break, to split open"},{"l":"10","c":"餡兒","p":"xiànr","e":"filling"},{"l":"10","c":"扁","p":"biǎn","e":"flat"},{"l":"10","c":"材料","p":"cáiliào","e":"ingredients"},{"l":"10","c":"道","p":"dào","e":"measure word for dishes of food"},{"l":"10","c":"飽","p":"bǎo","e":"to have eaten enough, to be full"},{"l":"10","c":"光","p":"guāng","e":"to be finished, none left"},{"l":"10","c":"鍋子","p":"guōzi","e":"pot, kettle, pan, wok"},{"l":"10","c":"筷子","p":"kuàizi","e":"chopsticks"},{"l":"10","c":"碗","p":"wǎn","e":"bowl"},{"l":"10","c":"韓國","p":"Hánguó","e":"(South) Korea"},{"l":"10","c":"看不出來","p":"kàn bù chūlái","e":"It does not occur to me that; can't tell"},{"l":"10","c":"酸辣湯","p":"suānlà tāng","e":"hot and sour soup"},{"l":"10","c":"學期","p":"xuéqí","e":"semester"},{"l":"10","c":"趁","p":"chèn","e":"while, take advantage of"},{"l":"10","c":"皮","p":"pí","e":"skin, wraps"},{"l":"10","c":"嚐","p":"cháng","e":"to savor, to taste"},{"l":"10","c":"大白菜","p":"dàbáicài","e":"Chinese cabbage"},{"l":"10","c":"加","p":"jiā","e":"to add"},{"l":"10","c":"鹽","p":"yán","e":"salt"},{"l":"10","c":"拌","p":"bàn","e":"to stir, to mix"},{"l":"10","c":"辣椒","p":"làjiāo","e":"chili peppers"},{"l":"10","c":"調味料","p":"tiáowèiliào","e":"seasonings"},{"l":"10","c":"裝","p":"zhuāng","e":"to pack into"},{"l":"10","c":"玻璃","p":"bōlí","e":"glass"},{"l":"10","c":"壽司","p":"shòusī","e":"sushi"},{"l":"10","c":"食物","p":"shíwù","e":"food"},{"l":"10","c":"做起來","p":"zuò qǐlái","e":"when undertaken, to do"}];
+
+const STORAGE_KEY = "tocfl_a2_flashcard_stats_v1";
+
+// Stats per word: {correct: n, wrong: n}
+let stats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+let sessionCorrect = 0;
+let sessionTotal = 0;
+let currentWord = null;
+let currentOptions = [];
+let answered = false;
+let hintShown = false;
+
+const $ = id => document.getElementById(id);
+
+function saveStats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+}
+
+function getPool() {
+  const filter = $("lessonFilter").value;
+  if (filter === "all") return VOCAB;
+  if (filter === "weak") {
+    // words where wrong > correct, or words never tried but only if some exist
+    const weak = VOCAB.filter(v => {
+      const s = stats[v.c];
+      if (!s) return false;
+      return s.wrong > 0 && s.correct < s.wrong * 2;
+    });
+    return weak.length > 0 ? weak : VOCAB;
+  }
+  return VOCAB.filter(v => v.l === filter);
+}
+
+function pickWord(pool) {
+  // Weighted: words with more wrongs appear more often
+  const weights = pool.map(v => {
+    const s = stats[v.c] || {correct: 0, wrong: 0};
+    // Base weight 1, add 2 per wrong answer, subtract for mastered
+    let w = 1 + s.wrong * 2;
+    if (s.correct >= 3 && s.wrong === 0) w = 0.3; // de-prioritize mastered
+    return Math.max(0.1, w);
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildOptions(correctWord) {
+  // Get 3 distractors from full vocab (not from filtered pool, to ensure variety)
+  const others = VOCAB.filter(v => v.c !== correctWord.c && v.e !== correctWord.e);
+  const distractors = shuffle(others).slice(0, 3);
+  return shuffle([correctWord, ...distractors]);
+}
+
+function lessonLabel(l) {
+  if (l === "1-7") return "Lessons 1–7";
+  return "Lesson " + l;
+}
+
+function render() {
+  const pool = getPool();
+  if (pool.length === 0) {
+    $("chineseChar").textContent = "No words";
+    $("options").innerHTML = "";
+    return;
+  }
+  currentWord = pickWord(pool);
+  currentOptions = buildOptions(currentWord);
+  answered = false;
+  hintShown = false;
+
+  $("lessonTag").textContent = lessonLabel(currentWord.l);
+  $("chineseChar").textContent = currentWord.c;
+  $("pinyinHint").textContent = "";
+  $("pinyinHint").classList.remove("revealed");
+  $("hintBtn").disabled = false;
+  $("hintBtn").textContent = "Show pinyin hint";
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("nextBtn").className = "next-btn";
+
+  const optsEl = $("options");
+  optsEl.innerHTML = "";
+  currentOptions.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = (i + 1) + ". " + opt.e;
+    btn.onclick = () => answer(opt, btn);
+    optsEl.appendChild(btn);
+  });
+  updateStatsDisplay();
+}
+
+function answer(picked, btnEl) {
+  if (answered) return;
+  answered = true;
+  const correct = picked.c === currentWord.c;
+  sessionTotal++;
+
+  // Update persistent stats
+  if (!stats[currentWord.c]) stats[currentWord.c] = {correct: 0, wrong: 0};
+  if (correct) {
+    stats[currentWord.c].correct++;
+    sessionCorrect++;
+  } else {
+    stats[currentWord.c].wrong++;
+  }
+  saveStats();
+
+  // Visually mark buttons
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (currentOptions[i].c === currentWord.c) b.classList.add("correct");
+    else if (b === btnEl) b.classList.add("wrong");
+  });
+
+  // Reveal pinyin always after answering
+  $("pinyinHint").textContent = currentWord.p;
+  $("pinyinHint").classList.add("revealed");
+
+  // Feedback
+  const fb = $("feedback");
+  if (correct) {
+    fb.innerHTML = "✓ 對了！ <strong>" + currentWord.c + "</strong> · " + currentWord.e;
+    fb.className = "feedback show correct-fb";
+  } else {
+    fb.innerHTML = "✗ The correct answer is: <strong>" + currentWord.e + "</strong>" +
+      "<div class=\"ans-pinyin\">" + currentWord.c + " · " + currentWord.p + "</div>";
+    fb.className = "feedback show wrong-fb";
+  }
+  $("nextBtn").className = "next-btn show";
+  $("hintBtn").disabled = true;
+  updateStatsDisplay();
+}
+
+function showHint() {
+  if (hintShown || answered) return;
+  hintShown = true;
+  $("pinyinHint").textContent = currentWord.p;
+  $("pinyinHint").classList.add("revealed");
+  $("hintBtn").disabled = true;
+  $("hintBtn").textContent = "Pinyin shown ↑";
+}
+
+function updateStatsDisplay() {
+  $("sessionStat").textContent = sessionCorrect + " / " + sessionTotal;
+  $("accuracy").textContent = sessionTotal > 0
+    ? Math.round((sessionCorrect / sessionTotal) * 100) + "%" : "—";
+  const masteredCount = Object.entries(stats).filter(([c, s]) => s.correct >= 3 && s.wrong === 0).length;
+  $("mastered").textContent = masteredCount;
+}
+
+function resetStats() {
+  if (confirm("Reset all stats and weak-word tracking? This cannot be undone.")) {
+    stats = {};
+    sessionCorrect = 0;
+    sessionTotal = 0;
+    saveStats();
+    render();
+  }
+}
+
+// Event handlers
+$("nextBtn").onclick = render;
+$("hintBtn").onclick = showHint;
+$("lessonFilter").onchange = () => { sessionCorrect = 0; sessionTotal = 0; render(); };
+$("resetBtn").onclick = resetStats;
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "4" && !answered) {
+    const idx = parseInt(e.key) - 1;
+    const buttons = document.querySelectorAll(".option");
+    if (buttons[idx]) buttons[idx].click();
+  } else if (e.key === " " || e.key === "Enter") {
+    if (answered) {
+      e.preventDefault();
+      render();
+    }
+  } else if (e.key.toLowerCase() === "h" && !hintShown && !answered) {
+    showHint();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
